@@ -6,8 +6,21 @@ import titlesRoutes from "./routes/titles.js";
 export function createApp(): express.Application {
   const app = express();
   const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:4200";
+  const allowlist = corsOrigin
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  app.use(cors({ origin: corsOrigin, credentials: true }));
+  app.use(
+    cors({
+      origin(origin, cb) {
+        if (!origin) return cb(null, true);
+        if (allowlist.length === 0) return cb(null, true);
+        return cb(null, allowlist.includes(origin));
+      },
+      credentials: true,
+    })
+  );
   app.use(express.json());
 
   app.get("/health", (_req, res) => {
